@@ -1,0 +1,1 @@
+# GS-inventory-scanner
