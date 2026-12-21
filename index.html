@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GS Inventory Barcode Scanner</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #172D50;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 25px auto;
+      padding: 20px;
+      background: white;
+      color: #172D50;
+      border-radius: 14px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      background: black;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 8px;
+      background: #172D50;
+      color: white;
+      font-size: 16px;
+    }
+
+    #stopButton {
+      background: #C62828;
+      display: none;
+    }
+
+    #status {
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>GS Inventory System</h2>
+    <h3>Live Barcode Scanner</h3>
+
+    <p>Point the camera at the product barcode.</p>
+
+    <video id="video" autoplay muted playsinline></video>
+
+    <button id="startButton">Start Camera</button>
+    <button id="stopButton">Stop Camera</button>
+
+    <div id="status">Ready to scan</div>
+  </div>
+
+  <script type="module">
+    import {
+      BrowserMultiFormatReader
+    } from "https://esm.sh/@zxing/browser@0.1.5";
+
+    const video = document.getElementById("video");
+    const status = document.getElementById("status");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+
+    let reader;
+    let controls;
+    let stream;
+    let detected = false;
+
+    async function startCamera() {
+      try {
+        detected = false;
+        startButton.disabled = true;
+        status.textContent = "Starting camera...";
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" }
+          },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        reader = new BrowserMultiFormatReader();
+
+        controls = await reader.decodeFromVideoElement(
+          video,
+          (result, error, scanControls) => {
+            if (result && !detected) {
+              detected = true;
+              scanControls.stop();
+              stopCamera();
+
+              const barcode = result.getText().trim();
+              status.textContent = "Barcode: " + barcode;
+
+              if (window.opener) {
+                window.opener.postMessage({
+                  type: "BARCODE_SCANNED",
+                  barcode: barcode
+                }, "*");
+
+                status.textContent = "Barcode sent successfully.";
+
+                setTimeout(() => window.close(), 800);
+              } else {
+                status.textContent =
+                  "Barcode read: " + barcode +
+                  ". Return to the inventory page.";
+              }
+            }
+          }
+        );
+
+        stopButton.style.display = "block";
+        status.textContent = "Camera active. Scanning...";
+
+      } catch (error) {
+        status.textContent = "Camera error: " + error.message;
+        startButton.disabled = false;
+      }
+    }
+
+    function stopCamera() {
+      if (controls) {
+        controls.stop();
+        controls = null;
+      }
+
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      video.srcObject = null;
+      stopButton.style.display = "none";
+      startButton.disabled = false;
+    }
+
+    startButton.addEventListener("click", startCamera);
+    stopButton.addEventListener("click", stopCamera);
+  </script>
+</body>
+</html>
