@@ -157,7 +157,10 @@
     }
 
     startCamera();
-    stopButton.addEventListener("click", stopCamera);
+    stopButton.addEventListener("click", () => {
+  stopCamera();
+  window.close();
+})
   </script>
 </body>
 </html>
