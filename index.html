@@ -158,13 +158,10 @@
 
     startCamera();
     stopButton.addEventListener("click", () => {
-  stopCamera();
+    stopCamera();
+    window.close();
+});
 
-  const returnUrl = new URLSearchParams(window.location.search).get("returnUrl");
-
-  if (returnUrl) {
-    window.location.replace(returnUrl);
-  }
 });
   </script>
 </body>
