@@ -63,7 +63,7 @@
 
     <video id="video" autoplay muted playsinline></video>
 
-    <button id="startButton">Start Camera</button>
+<button id="startButton" style="display:none;">Start Camera</button>
     <button id="stopButton">Stop Camera</button>
 
     <div id="status">Ready to scan</div>
@@ -156,7 +156,7 @@
       startButton.disabled = false;
     }
 
-    startButton.addEventListener("click", startCamera);
+    startCamera();
     stopButton.addEventListener("click", stopCamera);
   </script>
 </body>
