@@ -160,11 +160,11 @@
     stopButton.addEventListener("click", () => {
   stopCamera();
 
-  if (document.referrer) {
-    window.location.replace(document.referrer);
-  } else {
+  if (window.opener && !window.opener.closed) {
+    window.opener.focus();
     window.close();
-    window.history.back();
+  } else {
+    status.textContent = "Camera stopped. Return to Inventory System.";
   }
 });
   </script>
