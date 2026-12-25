@@ -159,7 +159,13 @@
     startCamera();
     stopButton.addEventListener("click", () => {
   stopCamera();
-  window.history.back();
+
+  if (document.referrer) {
+    window.location.replace(document.referrer);
+  } else {
+    window.close();
+    window.history.back();
+  }
 });
   </script>
 </body>
